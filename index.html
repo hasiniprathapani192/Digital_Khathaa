@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Khata – Credit Book</title>
+  <meta name="description" content="Digital Khata: A professional credit book app for shopkeepers to manage customer ledgers, udhaar and payments." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Header ── -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="header-logo">₹</div>
+      <div class="header-title">Digital <span>Khata</span></div>
+    </div>
+    <div class="header-actions">
+      <div class="header-shop" id="shop-info">
+        <strong>My Shop</strong>Owner
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Nav ── -->
+  <nav class="nav">
+    <button class="nav-btn active" data-view="dashboard"><span class="icon">🏠</span> Dashboard</button>
+    <button class="nav-btn" data-view="customers"><span class="icon">👥</span> Customers</button>
+    <button class="nav-btn" data-view="reports"><span class="icon">📊</span> Reports</button>
+    <button class="nav-btn" data-view="settings"><span class="icon">⚙️</span> Settings</button>
+  </nav>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- ════ DASHBOARD ════ -->
+    <div id="view-dashboard" class="view active">
+      <div class="section-header">
+        <h1 class="section-title">Good Day! 👋 <span>Here's your Khata summary</span></h1>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card red">
+          <div class="stat-icon">💰</div>
+          <div class="stat-label">Total Outstanding</div>
+          <div class="stat-value" id="stat-outstanding">₹0</div>
+          <div class="stat-sub">Total udhaar to collect</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon">👤</div>
+          <div class="stat-label">Total Customers</div>
+          <div class="stat-value" id="stat-customers">0</div>
+          <div class="stat-sub">In your khata book</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-label">Pending Dues</div>
+          <div class="stat-value" id="stat-overdue">0</div>
+          <div class="stat-sub">Customers with balance</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">✅</div>
+          <div class="stat-label">Total Recovered</div>
+          <div class="stat-value" id="stat-recovered">₹0</div>
+          <div class="stat-sub">Payments received</div>
+        </div>
+      </div>
+
+      <!-- Today Summary -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header">
+          <div class="card-title">📅 Today's Activity</div>
+        </div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <div style="flex:1;min-width:140px;background:var(--red-dim);border-radius:10px;padding:14px;border:1px solid rgba(255,95,126,0.2)">
+            <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Udhaar Given</div>
+            <div id="today-credit" style="font-size:1.3rem;font-weight:800;color:var(--red)">₹0</div>
+          </div>
+          <div style="flex:1;min-width:140px;background:var(--green-dim);border-radius:10px;padding:14px;border:1px solid rgba(0,200,150,0.2)">
+            <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Wapasi Received</div>
+            <div id="today-payment" style="font-size:1.3rem;font-weight:800;color:var(--green)">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🕐 Recent Transactions</div>
+          <button class="btn btn-outline btn-sm" onclick="navigate('customers')">View All →</button>
+        </div>
+        <div class="recent-list" id="recent-list"></div>
+      </div>
+    </div>
+
+    <!-- ════ CUSTOMERS ════ -->
+    <div id="view-customers" class="view">
+      <div class="section-header">
+        <h2 class="section-title">Customers <span id="cust-count" style="font-size:0.9rem;background:var(--green-dim);color:var(--green);padding:2px 10px;border-radius:20px;margin-left:8px">0</span></h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="cust-search" placeholder="Search by name or phone…" />
+          </div>
+          <button class="btn btn-primary" onclick="openAddCustomer()">+ Add Customer</button>
+        </div>
+      </div>
+
+      <div class="filter-tabs">
+        <button class="filter-tab cust-filter active" data-filter="all">All</button>
+        <button class="filter-tab cust-filter" data-filter="overdue">⚠ Pending</button>
+        <button class="filter-tab cust-filter" data-filter="settled">✅ Settled</button>
+      </div>
+
+      <div class="customers-grid" id="customers-grid"></div>
+    </div>
+
+    <!-- ════ LEDGER ════ -->
+    <div id="view-ledger" class="view">
+      <div style="margin-bottom:20px">
+        <button class="btn btn-outline btn-sm" onclick="navigate('customers')">← Back to Customers</button>
+      </div>
+
+      <div class="ledger-header">
+        <div class="ledger-avatar" id="ledger-avatar">R</div>
+        <div class="ledger-info">
+          <div class="ledger-name" id="ledger-name">Customer Name</div>
+          <div class="ledger-phone" id="ledger-phone">Phone</div>
+        </div>
+        <div class="ledger-bal-box">
+          <div class="ledger-bal-label" id="ledger-bal-label">Owes You</div>
+          <div class="ledger-bal-value owe" id="ledger-bal">₹0</div>
+        </div>
+      </div>
+
+      <div class="ledger-actions">
+        <button class="btn btn-danger" onclick="openAddTxn('credit')">📌 Add Udhaar</button>
+        <button class="btn btn-primary" onclick="openAddTxn('payment')">✅ Add Payment</button>
+        <button class="btn btn-blue" onclick="printLedger()">🖨️ Print</button>
+        <button class="btn btn-outline" onclick="openAddCustomer(currentCustomerId)">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCustomer(currentCustomerId)">🗑️ Delete</button>
+      </div>
+
+      <div class="filter-tabs">
+        <button class="filter-tab ledger-filter active" data-filter="all">All Entries</button>
+        <button class="filter-tab ledger-filter" data-filter="credit">🔴 Udhaar</button>
+        <button class="filter-tab ledger-filter" data-filter="payment">🟢 Payment</button>
+      </div>
+
+      <div class="transactions-list" id="txn-list"></div>
+    </div>
+
+    <!-- ════ REPORTS ════ -->
+    <div id="view-reports" class="view">
+      <div class="section-header">
+        <h2 class="section-title">📊 <span>Reports & Summary</span></h2>
+        <button class="btn btn-outline btn-sm" onclick="exportData()">⬇ Export Backup</button>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card red">
+          <div class="stat-icon">💸</div>
+          <div class="stat-label">Outstanding Dues</div>
+          <div class="stat-value" id="rep-outstanding">₹0</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">📌</div>
+          <div class="stat-label">Total Udhaar Given</div>
+          <div class="stat-value" id="rep-credit">₹0</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">💵</div>
+          <div class="stat-label">Total Collected</div>
+          <div class="stat-value" id="rep-paid">₹0</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon">📈</div>
+          <div class="stat-label">Net Receivable</div>
+          <div class="stat-value" id="rep-net">₹0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔴 Top Outstanding Customers</div>
+        </div>
+        <div class="recent-list" id="top-owes-list"></div>
+      </div>
+    </div>
+
+    <!-- ════ SETTINGS ════ -->
+    <div id="view-settings" class="view">
+      <div class="section-header">
+        <h2 class="section-title">⚙️ <span>Settings</span></h2>
+      </div>
+
+      <div class="card" style="max-width:520px">
+        <div class="settings-section">
+          <div class="settings-section-title">Shop Information</div>
+          <div class="form-group">
+            <label class="form-label" for="set-shop-name">Shop Name</label>
+            <input class="form-control" id="set-shop-name" type="text" placeholder="e.g. Sharma General Store" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="set-owner">Owner Name</label>
+            <input class="form-control" id="set-owner" type="text" placeholder="e.g. Ramesh Sharma" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="set-phone">Shop Phone</label>
+            <input class="form-control" id="set-phone" type="tel" placeholder="e.g. 9876543210" />
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+        </div>
+      </div>
+
+      <div class="card" style="max-width:520px;margin-top:16px">
+        <div class="settings-section-title">Data Management</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn btn-blue" onclick="exportData()">⬇ Export Backup (JSON)</button>
+          <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+        </div>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:12px">All data is stored locally on this device. Export regularly to keep a backup.</p>
+      </div>
+
+      <div class="card" style="max-width:520px;margin-top:16px">
+        <div class="settings-section-title">About</div>
+        <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6">
+          <strong style="color:var(--text)">Digital Khata v1.0</strong><br/>
+          A professional credit book (Khata) for shopkeepers.<br/>
+          No internet required · Data stays on your device · Free to use<br/><br/>
+          <span style="color:var(--green)">📌 Udhaar</span> = Credit given to customer<br/>
+          <span style="color:var(--green)">✅ Wapasi</span> = Payment received from customer
+        </p>
+      </div>
+    </div>
+
+  </main><!-- /main -->
+</div><!-- /app -->
+
+<!-- ════ MODAL: Add Customer ════ -->
+<div class="modal-overlay" id="modal-customer">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="cust-modal-title">Add Customer</div>
+      <button class="modal-close" onclick="closeModal('modal-customer')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="cust-name">Customer Name *</label>
+      <input class="form-control" id="cust-name" type="text" placeholder="e.g. Ramesh Kumar" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="cust-phone">Phone Number</label>
+      <input class="form-control" id="cust-phone" type="tel" placeholder="e.g. 9876543210" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="cust-notes">Notes (optional)</label>
+      <textarea class="form-control" id="cust-notes" placeholder="e.g. Pays every month end…"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-outline" onclick="closeModal('modal-customer')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitCustomer()">Save Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MODAL: Add Transaction ════ -->
+<div class="modal-overlay" id="modal-txn">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Transaction</div>
+      <button class="modal-close" onclick="closeModal('modal-txn')">✕</button>
+    </div>
+    <div class="txn-type-toggle">
+      <button class="type-btn credit active" id="type-credit">🔴 Udhaar (Credit)</button>
+      <button class="type-btn payment" id="type-payment">🟢 Wapasi (Payment)</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="txn-amount">Amount (₹) *</label>
+      <input class="form-control" id="txn-amount" type="number" placeholder="e.g. 250" min="1" step="0.01" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="txn-note">Note / Item (optional)</label>
+      <input class="form-control" id="txn-note" type="text" placeholder="e.g. Rice 5kg, Cooking oil…" />
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-outline" onclick="closeModal('modal-txn')">Cancel</button>
+      <button class="btn btn-danger" id="txn-submit-btn" onclick="submitTxn()">📌 Add Udhaar (Credit)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
